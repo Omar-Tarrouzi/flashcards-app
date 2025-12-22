@@ -35,3 +35,6 @@ yarn-error.*
 
 # Temporary files
 *.v1-4-backup
+
+# Environment variables
+.env
