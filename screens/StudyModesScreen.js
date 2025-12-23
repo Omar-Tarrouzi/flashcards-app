@@ -11,7 +11,7 @@ export default function StudyModesScreen() {
             <View style={styles.content}>
                 <Text style={[styles.title, { color: theme.text }]}>Study Modes</Text>
                 <Text style={[styles.subtitle, { color: theme.textLight }]}>
-                    TO BE IMPLEMENTED - See README for instructions
+                    TO BE IMPLEMENTED - AI logic coming soon!
                 </Text>
             </View>
         </SafeAreaView>

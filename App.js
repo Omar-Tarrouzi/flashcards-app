@@ -1,21 +1,105 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import {
     StyleSheet,
     View,
     ActivityIndicator,
     Text,
+    TouchableOpacity,
 } from 'react-native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ThemeProvider, useTheme } from './contexts/ThemeContext';
 import LoginScreen from './screens/LoginScreen';
+import DashboardScreen from './screens/DashboardScreen';
+import FilesScreen from './screens/FilesScreen';
+import ManageCardsScreen from './screens/ManageCardsScreen';
+import { getCards, addCard, updateCard, deleteCard, markCardAsDone, markCardAsNotDone } from './services/cardsService';
 
+/**
+ * MainApp Component
+ * Handles navigation and centralized data management for flashcards.
+ */
 function MainApp() {
-    const { user, loading } = useAuth();
-    const { theme } = useTheme();
+    const { user, loading: authLoading, signOut } = useAuth();
+    const { theme, toggleTheme } = useTheme();
+    const [currentScreen, setCurrentScreen] = useState('dashboard');
+    const [cards, setCards] = useState([]);
+    const [loading, setLoading] = useState(true);
 
-    if (loading) {
+    // Load all cards for the user
+    const loadCards = async () => {
+        if (!user) return;
+        try {
+            setLoading(true);
+            const userCards = await getCards(user.uid);
+            setCards(userCards);
+        } catch (error) {
+            console.error('Error loading cards:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    useEffect(() => {
+        if (user) {
+            loadCards();
+        }
+    }, [user]);
+
+    // Navigation handler
+    const handleNavigate = (screen) => {
+        setCurrentScreen(screen);
+    };
+
+    // Card CRUD handlers
+    const handleAddCard = async (question, answer) => {
+        try {
+            await addCard(user.uid, question, answer);
+            await loadCards();
+        } catch (error) {
+            console.error('Error adding card:', error);
+        }
+    };
+
+    const handleEditCard = async (cardId, question, answer) => {
+        try {
+            await updateCard(cardId, question, answer);
+            await loadCards();
+        } catch (error) {
+            console.error('Error updating card:', error);
+        }
+    };
+
+    const handleDeleteCard = async (cardId) => {
+        try {
+            await deleteCard(cardId);
+            await loadCards();
+        } catch (error) {
+            console.error('Error deleting card:', error);
+        }
+    };
+
+    const handleMarkAsDone = async (cardId, mastered) => {
+        try {
+            const card = cards.find(c => c.id === cardId);
+            if (mastered) {
+                await markCardAsDone(cardId, card?.timesStudied || 0);
+            } else {
+                await markCardAsNotDone(cardId);
+            }
+            await loadCards();
+        } catch (error) {
+            console.error('Error updating card mastery:', error);
+        }
+    };
+
+    const handleStudySet = (set) => {
+        console.log(`Study mode for "${set.name}" triggered`);
+        // Navigation to study mode would go here
+    };
+
+    if (authLoading) {
         return (
             <View style={[styles.loadingContainer, { backgroundColor: '#F6F7FB' }]}>
                 <ActivityIndicator size="large" color="#4255FF" />
@@ -28,39 +112,103 @@ function MainApp() {
         return <LoginScreen />;
     }
 
+    if (loading) {
+        return (
+            <View style={[styles.loadingContainer, { backgroundColor: theme.background }]}>
+                <ActivityIndicator size="large" color={theme.primary} />
+                <Text style={[styles.loadingText, { color: theme.text }]}>Loading your flashcards...</Text>
+            </View>
+        );
+    }
+
     return (
         <SafeAreaView style={[styles.container, { backgroundColor: theme.background }]}>
             <StatusBar style={theme.statusBarStyle} />
-            <View style={styles.content}>
-                <Text style={[styles.text, { color: theme.text }]}>Welcome to FlashCards-Phase1!</Text>
-                <Text style={[styles.subText, { color: theme.textLight }]}>Logged in as: {user.email}</Text>
-                <ToggleThemeButton />
+
+            {/* Screen Content */}
+            <View style={styles.screenContainer}>
+                {currentScreen === 'dashboard' && (
+                    <DashboardScreen
+                        onNavigate={handleNavigate}
+                        onStudySet={handleStudySet}
+                        cards={cards}
+                    />
+                )}
+                {currentScreen === 'files' && (
+                    <FilesScreen
+                        onNavigate={handleNavigate}
+                        onStudySet={handleStudySet}
+                        onRefreshData={loadCards}
+                    />
+                )}
+                {currentScreen === 'manage' && (
+                    <ManageCardsScreen
+                        cards={cards}
+                        onAdd={handleAddCard}
+                        onEdit={handleEditCard}
+                        onDelete={handleDeleteCard}
+                        onMarkAsDone={handleMarkAsDone}
+                    />
+                )}
+            </View>
+
+            {/* Bottom Tab Bar */}
+            <View style={[styles.tabBar, { backgroundColor: theme.surface, borderTopColor: theme.border }]}>
+                <TouchableOpacity
+                    style={styles.tabItem}
+                    onPress={() => handleNavigate('dashboard')}
+                >
+                    <Text style={[styles.tabIcon, currentScreen === 'dashboard' && { color: theme.primary }]}>🏠</Text>
+                    <Text style={[
+                        styles.tabLabel,
+                        { color: theme.textLight },
+                        currentScreen === 'dashboard' && { color: theme.primary, fontWeight: 'bold' }
+                    ]}>Home</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                    style={styles.tabItem}
+                    onPress={() => handleNavigate('files')}
+                >
+                    <Text style={[styles.tabIcon, currentScreen === 'files' && { color: theme.primary }]}>📚</Text>
+                    <Text style={[
+                        styles.tabLabel,
+                        { color: theme.textLight },
+                        currentScreen === 'files' && { color: theme.primary, fontWeight: 'bold' }
+                    ]}>Library</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                    style={styles.tabItem}
+                    onPress={() => handleNavigate('manage')}
+                >
+                    <Text style={[styles.tabIcon, currentScreen === 'manage' && { color: theme.primary }]}>➕</Text>
+                    <Text style={[
+                        styles.tabLabel,
+                        { color: theme.textLight },
+                        currentScreen === 'manage' && { color: theme.primary, fontWeight: 'bold' }
+                    ]}>Create</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                    style={styles.tabItem}
+                    onPress={toggleTheme}
+                >
+                    <Text style={styles.tabIcon}>{theme.statusBarStyle === 'light' ? '🌙' : '☀️'}</Text>
+                    <Text style={[styles.tabLabel, { color: theme.textLight }]}>Theme</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                    style={styles.tabItem}
+                    onPress={signOut}
+                >
+                    <Text style={styles.tabIcon}>🚪</Text>
+                    <Text style={[styles.tabLabel, { color: theme.textLight }]}>Logout</Text>
+                </TouchableOpacity>
             </View>
         </SafeAreaView>
-
-
     );
 }
-
-// Simple Toggle Theme Component for demo
-function ToggleThemeButton() {
-    const { theme, toggleTheme } = useTheme();
-    const { signOut } = useAuth();
-    return (
-        <View style={{ marginTop: 20, gap: 10 }}>
-            <Text style={{ color: theme.text }}>Theme is {theme.statusBarStyle === 'light' ? 'Dark' : 'Light'}</Text>
-            <TouchableOpacity onPress={toggleTheme} style={{ padding: 10, backgroundColor: theme.primary, borderRadius: 10 }}>
-                <Text style={{ color: '#FFF' }}>Toggle Theme</Text>
-            </TouchableOpacity>
-            <TouchableOpacity onPress={signOut} style={{ padding: 10, backgroundColor: theme.error, borderRadius: 10 }}>
-                <Text style={{ color: '#FFF' }}>Sign Out</Text>
-            </TouchableOpacity>
-        </View>
-    );
-}
-
-// Helper from React Native for Touchables
-import { TouchableOpacity } from 'react-native';
 
 export default function App() {
     return (
@@ -77,20 +225,9 @@ export default function App() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        justifyContent: 'center',
-        alignItems: 'center',
     },
-    content: {
-        alignItems: 'center',
-        padding: 20,
-    },
-    text: {
-        fontSize: 24,
-        fontWeight: 'bold',
-        marginBottom: 10,
-    },
-    subText: {
-        fontSize: 16,
+    screenContainer: {
+        flex: 1,
     },
     loadingContainer: {
         flex: 1,
@@ -100,6 +237,23 @@ const styles = StyleSheet.create({
     loadingText: {
         marginTop: 10,
         fontSize: 16,
-        color: '#586380',
+    },
+    tabBar: {
+        flexDirection: 'row',
+        borderTopWidth: 1,
+        paddingBottom: 25,
+        paddingTop: 10,
+    },
+    tabItem: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    tabIcon: {
+        fontSize: 20,
+        marginBottom: 4,
+    },
+    tabLabel: {
+        fontSize: 10,
     },
 });
