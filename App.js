@@ -10,10 +10,13 @@ import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import { ThemeProvider, useTheme } from './contexts/ThemeContext';
+import { XpProvider } from './contexts/XpContext';
 import LoginScreen from './screens/LoginScreen';
 import DashboardScreen from './screens/DashboardScreen';
 import FilesScreen from './screens/FilesScreen';
 import ManageCardsScreen from './screens/ManageCardsScreen';
+import QuestsScreen from './screens/QuestsScreen';
+import StudyScreen from './screens/StudyScreen';
 import { getCards, addCard, updateCard, deleteCard, markCardAsDone, markCardAsNotDone } from './services/cardsService';
 
 /**
@@ -26,6 +29,7 @@ function MainApp() {
     const [currentScreen, setCurrentScreen] = useState('dashboard');
     const [cards, setCards] = useState([]);
     const [loading, setLoading] = useState(true);
+    const [studyCards, setStudyCards] = useState(null);
 
     // Load all cards for the user
     const loadCards = async () => {
@@ -95,8 +99,14 @@ function MainApp() {
     };
 
     const handleStudySet = (set) => {
-        console.log(`Study mode for "${set.name}" triggered`);
-        // Navigation to study mode would go here
+        // set.cards contains the cards to study
+        setStudyCards(set.cards || cards);
+        setCurrentScreen('study');
+    };
+
+    const handleBackFromStudy = () => {
+        setStudyCards(null);
+        setCurrentScreen('files');
     };
 
     if (authLoading) {
@@ -150,6 +160,12 @@ function MainApp() {
                         onMarkAsDone={handleMarkAsDone}
                     />
                 )}
+                {currentScreen === 'quests' && (
+                    <QuestsScreen />
+                )}
+                {currentScreen === 'study' && studyCards && (
+                    <StudyScreen cards={studyCards} onBack={handleBackFromStudy} />
+                )}
             </View>
 
             {/* Bottom Tab Bar */}
@@ -192,6 +208,18 @@ function MainApp() {
 
                 <TouchableOpacity
                     style={styles.tabItem}
+                    onPress={() => handleNavigate('quests')}
+                >
+                    <Text style={[styles.tabIcon, currentScreen === 'quests' && { color: theme.primary }]}>🏆</Text>
+                    <Text style={[
+                        styles.tabLabel,
+                        { color: theme.textLight },
+                        currentScreen === 'quests' && { color: theme.primary, fontWeight: 'bold' }
+                    ]}>Quests</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                    style={styles.tabItem}
                     onPress={toggleTheme}
                 >
                     <Text style={styles.tabIcon}>{theme.statusBarStyle === 'light' ? '🌙' : '☀️'}</Text>
@@ -215,7 +243,9 @@ export default function App() {
         <SafeAreaProvider>
             <ThemeProvider>
                 <AuthProvider>
-                    <MainApp />
+                    <XpProvider>
+                        <MainApp />
+                    </XpProvider>
                 </AuthProvider>
             </ThemeProvider>
         </SafeAreaProvider>
@@ -241,8 +271,7 @@ const styles = StyleSheet.create({
     tabBar: {
         flexDirection: 'row',
         borderTopWidth: 1,
-        paddingBottom: 25,
-        paddingTop: 10,
+        height: 60,
     },
     tabItem: {
         flex: 1,
@@ -250,8 +279,7 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
     },
     tabIcon: {
-        fontSize: 20,
-        marginBottom: 4,
+        fontSize: 18,
     },
     tabLabel: {
         fontSize: 10,
