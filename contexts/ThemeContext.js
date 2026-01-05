@@ -37,6 +37,10 @@ export const ThemeProvider = ({ children }) => {
 
     const theme = isDark ? darkTheme : lightTheme;
 
+    // Wait for theme to load to avoid flicker (optional, or render children with default)
+    // For now we just render children, might flicker to light briefly, but that's ok directly on starup. 
+    // If precise no-flicker is needed we would return null while loading.
+
     return (
         <ThemeContext.Provider value={{ theme, isDark, toggleTheme }}>
             {children}

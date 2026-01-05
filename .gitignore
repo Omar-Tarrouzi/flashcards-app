@@ -1,37 +1,57 @@
-# dependencies
-node_modules/
-package-lock.json
-
-# Expo
+﻿# Expo
 .expo/
-dist/
-web-build/
-
-# Native
-*.orig.*
+.expo-shared/
+.expo/
+node_modules/
+npm-debug.*
 *.jks
 *.p8
 *.p12
 *.key
 *.mobileprovision
+*.orig.*
+web-build/
 
-# Metro
-.metro-health-check*
-
-# debug
-npm-debug.*
-yarn-debug.*
-yarn-error.*
-
-# macOS
+# OS
 .DS_Store
-*.pem
 
-# local env files
-.env*.local
+# Android/IntelliJ
+.idea/
+.gradle
+local.properties
+*.iml
+*.hprof
 
-# typescript
+# Xcode
+*.pbxuser
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+xcuserdata
+*.xccheckout
+*.moved-aside
+DerivedData
+*.ipa
+*.xcuserstate
+project.xcworkspace
+
+# JavaScript/TypeScript
+*.log
 *.tsbuildinfo
 
-# Temporary files
-*.v1-4-backup
+# Testing
+coverage/
+.nyc_output/
+
+# Environment variables
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+scripts/debug_hf_final.js
+scripts/debug_hf_router.js
+scripts/debug_hf_router_v2.js
+scripts/test_hf.js
+services/aiService.js.bak

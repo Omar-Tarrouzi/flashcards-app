@@ -1,35 +1,31 @@
-// Quizlet-inspired color scheme available in Light and Dark modes
-
-const sharedColors = {
-    primary: '#4255FF', // Quizlet Bright Blue
-    primaryDark: '#2E3856', // Quizlet Navy
-    primaryLight: '#6E7CFF',
-    secondary: '#FFCD1F', // Golden Yellow
-    success: '#23B26D', // Quizlet Green
-    error: '#FF725B', // Quizlet Red
-    warning: '#FFCD1F',
-};
-
 export const lightTheme = {
-    ...sharedColors,
-    background: '#F6F7FB', // Light Grey-Blue
+    background: '#F5F7FA',
     surface: '#FFFFFF',
-    text: '#2E3856', // Navy text
-    textLight: '#586380', // lighter navy-grey
-    border: '#E3E5E8',
-    cardShadow: 'rgba(46, 56, 86, 0.08)',
-    statusBarStyle: 'dark',
+    primary: '#6C63FF',      // A nice purple/indigo
+    primaryLight: '#A39EFF', // Lighter variant
+    secondary: '#FF6584',    // Pinkish accent
+    text: '#2D3436',
+    textLight: '#636E72',
+    border: '#DFE6E9',
+    success: '#00B894',
+    error: '#D63031',
+    cardShadow: '#000',
+    gradientBackground: ['#F5F7FA', '#E4E7EB'],
+    primaryGradient: ['#6C63FF', '#4834d4'],
 };
 
 export const darkTheme = {
-    ...sharedColors,
-    background: '#0A092D', // Deep Night Blue
-    surface: '#2E3856', // Navy surface
-    text: '#FFFFFF',
-    textLight: '#939BB4',
-    border: '#455073',
-    cardShadow: 'rgba(0, 0, 0, 0.3)',
-    statusBarStyle: 'light',
+    background: '#121212',
+    surface: '#1E1E1E',
+    primary: '#8C85FF',      // Slightly lighter for dark mode
+    primaryLight: '#6C63FF',
+    secondary: '#FF809B',
+    text: '#DFE6E9',
+    textLight: '#B2BEC3',
+    border: '#2D3436',
+    success: '#55EFC4',
+    error: '#FF7675',
+    cardShadow: '#000',
+    gradientBackground: ['#121212', '#2d3436'],
+    primaryGradient: ['#8C85FF', '#6C63FF'],
 };
-
-export const colors = lightTheme;
